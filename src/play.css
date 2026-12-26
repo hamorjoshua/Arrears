@@ -1,0 +1,534 @@
+/* A single status header leaves room for the board on a phone. */
+.actions .grid button {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 6px;
+  justify-content: center;
+  padding-block: 6px;
+}
+.actions .grid small {
+  grid-column: 1/-1;
+  color: inherit;
+  font-size: 12px;
+}
+.actions .launch:not(.primary) {
+  color: var(--light);
+  border: 1px solid var(--gold);
+  outline: none;
+}
+.actions .launch small {
+  font-size: 12px;
+  text-align: right;
+  opacity: 1;
+}
+.actions .launch {
+  padding-block: 7px;
+}
+.actions .grid .primary {
+  background: var(--gold);
+  color: var(--bar);
+}
+.turn-tag {
+  text-align: center;
+}
+.turn-tag small {
+  display: none;
+}
+.live .coach {
+  position: static;
+  box-shadow: none;
+}
+.live .coach p {
+  display: inline;
+  margin: 0;
+}
+.live .coach .cap {
+  margin-right: 6px;
+}
+.live button:disabled {
+  opacity: 0.76;
+}
+.live button.cue {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.live.guided .cue {
+  scroll-margin-top: 6px;
+}
+@media (max-width: 799px) {
+  .turn-tag {
+    display: grid;
+    place-items: center;
+    position: relative;
+    min-height: 48px;
+  }
+  .turn-tag small {
+    display: block;
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 700;
+    pointer-events: none;
+    position: absolute;
+    bottom: 4px;
+    white-space: nowrap;
+  }
+  .turn-tag button,
+  .turn-tag > .cap {
+    padding-bottom: 16px;
+  }
+  .top .turn-tag button {
+    padding-bottom: 16px;
+  }
+  .turn-tag .cap {
+    color: var(--light);
+  }
+  .top:has(.turn-tag) {
+    background:
+      linear-gradient(90deg, var(--bar) 2%, color-mix(in srgb, var(--bar) 79%, transparent), var(--bar) 98%),
+      var(--cover) center var(--horizon, 43%) / cover;
+  }
+  .live .mast {
+    display: none;
+  }
+  .page.live {
+    padding-top: var(--gap);
+    padding-bottom: var(--gap);
+    --gap: 8px;
+  }
+  .live .coach {
+    padding: 7px 10px;
+    line-height: 1.28;
+  }
+  .live .position {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--paper);
+    box-shadow: 0 3px 0 var(--paper);
+  }
+  .live.guided .cue {
+    scroll-margin-top: 6px;
+  }
+  @media (max-height: 740px) {
+    .page.live {
+      --pad: 10px;
+      --gap: 6px;
+    }
+    .live .coach {
+      font-size: 13px;
+    }
+  }
+  @media (max-height: 545px) {
+    .live .position {
+      position: static;
+    }
+  }
+}
+@media (max-width: 365px) {
+  .page.live {
+    --gap: 5px;
+    --pad: 7px;
+  }
+  .actions .grid button {
+    font-size: 13px;
+  }
+  .actions .launch small {
+    font-size: 11.5px;
+  }
+}
+@media (max-height: 625px) {
+  .actions .grid button {
+    padding-block: 4px;
+  }
+}
+
+.actions .launch:not(.primary) {
+  background: #ffffff0b;
+  box-shadow: none;
+}
+.actions .grid .primary .icon,
+.actions .launch:not(.primary) .icon {
+  color: inherit;
+}
+
+.stock {
+  grid-template-columns: auto repeat(5, 1fr);
+}
+.stock > *:nth-child(-n + 6) {
+  font-size: 12px;
+  background: #244556;
+  color: white;
+}
+.stock strong {
+  color: #123d43;
+  background: #d9efea;
+}
+.credit .rates {
+  gap: 5px;
+  margin-top: 6px;
+}
+.rates button {
+  padding: 4px;
+  font-size: 14px;
+}
+.rates small {
+  font-size: 12px;
+}
+.credit h3 {
+  font-size: 17px;
+}
+.credit > small {
+  font-size: 13px;
+}
+.plan {
+  background: var(--card);
+  border: 1px solid var(--edge);
+  padding: 3px 9px;
+  font-size: 13px;
+  line-height: 1.15;
+}
+.plan b {
+  color: var(--accent);
+}
+.plan small {
+  font-size: 12px;
+  line-height: 1.16;
+}
+.settle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+.settle .primary {
+  font-size: 15px;
+  padding: 5px 9px;
+}
+.remaining {
+  font:
+    700 12px/1.2 'DM Sans',
+    sans-serif;
+  text-transform: none;
+  float: right;
+  color: #813611;
+  letter-spacing: 0;
+}
+.card [data-op] {
+  margin-top: 8px;
+}
+.live .warning {
+  font-size: 13px;
+  padding: 6px 9px;
+}
+.live .building strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+@media (max-width: 799px) {
+  .live .stock > * {
+    padding-block: 1px;
+  }
+  .live .stock .sprite {
+    width: 25px;
+  }
+  .live .stock b {
+    padding-left: 5px;
+    gap: 3px;
+  }
+  .live .stock strong {
+    font-size: 17px;
+  }
+  .live .callout {
+    font-size: 13px;
+    padding-inline: 7px;
+  }
+  .live .callout small {
+    font-size: 12px;
+    margin-top: 0;
+  }
+  .live .building {
+    padding: 5px;
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 5px;
+  }
+  .live .building > .sprite {
+    width: 40px;
+  }
+  .live .building strong {
+    font-size: 18px;
+  }
+  .live .building .price {
+    padding-top: 1px;
+  }
+  .live .cost-label {
+    font-size: 12px;
+  }
+  .live [data-op='loans'] {
+    padding: 6px 9px;
+  }
+  .live .choices {
+    gap: 5px;
+  }
+  .live .freight button {
+    font-size: 13px;
+    padding: 3px;
+  }
+  .live .choices > .between .cap {
+    letter-spacing: 0.045em;
+  }
+  .live .choices > .between small {
+    font-size: 12px;
+  }
+  .live.guided .position > small {
+    font-weight: 750;
+    color: var(--accent);
+  }
+  @media (max-height: 760px) {
+    .live .stock .sprite {
+      width: 22px;
+    }
+    .live .stock > * {
+      font-size: 13px;
+    }
+    .live .stock strong {
+      font-size: 16px;
+    }
+    .live .stock > *:nth-child(-n + 6) {
+      font-size: 12px;
+      padding: 3px 0;
+    }
+    .live .building {
+      padding: 3px 6px;
+      grid-template-columns: 35px minmax(0, 1fr);
+    }
+    .live .building > .sprite {
+      width: 35px;
+    }
+    .live .price .sprite {
+      width: 20px;
+    }
+    .live .position {
+      gap: 4px;
+    }
+    .live .choices {
+      gap: 4px;
+    }
+    .live .building small {
+      line-height: 1.15;
+    }
+    .live.guided .building:disabled:not(.selected) {
+      display: none;
+    }
+    .live.guided .building {
+      grid-column: 1/-1;
+    }
+    .live.guided .choices > .grid:empty {
+      display: none;
+    }
+    .live.guided .choices > .between:not(:has(+ .grid .cue)) {
+      display: none;
+    }
+    .live.guided .choices > small {
+      display: none;
+    }
+  }
+  @media (max-width: 370px) {
+    .live .stock b {
+      font-size: 12px;
+      padding-left: 2px;
+    }
+    .live .building {
+      grid-template-columns: 29px minmax(0, 1fr);
+      gap: 2px;
+    }
+    .live .building > .sprite {
+      width: 29px;
+    }
+    .live .building strong {
+      font-size: 17px;
+    }
+    .live .building small {
+      font-size: 12px;
+    }
+    .live .cost-label {
+      font-size: 11px;
+    }
+    .live .price .sprite {
+      width: 17px;
+    }
+    .live .freight button {
+      font-size: 12px;
+    }
+    .live .callout {
+      font-size: 12px;
+    }
+    .settle .primary {
+      font-size: 14px;
+    }
+    .plan {
+      padding: 4px;
+    }
+    .live .choices > .between .cap {
+      font-size: 11px;
+      letter-spacing: 0;
+    }
+  }
+}
+
+.ledger-key {
+  position: sticky;
+  top: var(--ledger-top, 58px);
+  padding: 5px 2px;
+  background: var(--paper);
+  z-index: 1;
+  font-weight: 740;
+  font-size: 13px;
+}
+.ledger-key ~ table:first-of-type thead {
+  position: sticky;
+  top: var(--columns-top, 86px);
+  box-shadow: 0 -1px 0 var(--paper);
+  background: var(--paper);
+}
+.funds {
+  display: grid;
+  gap: var(--gap);
+}
+@media (max-height: 760px) and (max-width: 799px) {
+  .live .funds {
+    gap: 3px;
+  }
+  .live .sites {
+    gap: 4px;
+  }
+  .live .sites .building {
+    padding-block: 2px;
+  }
+  .live .price {
+    margin: 0;
+  }
+  .live .position {
+    gap: 3px;
+  }
+}
+@media (max-height: 630px) and (max-width: 799px) {
+  .live .sites {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .live .sites .building {
+    padding: 4px 2px;
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 1px 2px;
+  }
+  .live .sites .building > .sprite {
+    width: 24px;
+    grid-row: auto;
+  }
+  .live .sites .building strong {
+    font-size: 16px;
+    display: block;
+  }
+  .live .sites .building small {
+    text-align: center;
+    grid-column: 1/-1;
+  }
+  .live .sites .price {
+    font-size: 12px;
+    padding-top: 2px;
+    text-align: center;
+  }
+  .live .sites .price .sprite {
+    width: 17px;
+    margin-right: 1px;
+  }
+  .live .sites .price > span {
+    white-space: nowrap;
+  }
+  .live .sites .cost-label {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+  }
+  .live .sites .remaining {
+    display: block;
+    float: none;
+    font-size: 11.5px;
+  }
+  .live .funds:has(.freight) {
+    grid-template-columns: 1fr 2fr;
+    align-items: stretch;
+    column-gap: 4px;
+  }
+  .live .funds > .cap {
+    grid-column: 2;
+    text-align: center;
+  }
+  .live .funds:has(.freight) [data-op='loans'] {
+    grid-row: 1/3;
+    min-width: 0;
+    padding: 3px;
+    font-size: 12px;
+  }
+  .live .funds:has(.freight) [data-op='loans'] .between {
+    display: grid;
+    gap: 1px;
+  }
+  .live .funds:has(.freight) [data-op='loans'] .cap {
+    text-align: center;
+  }
+  .live .freight {
+    gap: 4px;
+  }
+  .live .freight button {
+    line-height: 1.18;
+    text-wrap: balance;
+  }
+  .live .stock > * {
+    padding-block: 0;
+  }
+  .live .stock .sprite {
+    width: 20px;
+  }
+  .live .choices,
+  .live .funds {
+    gap: 3px;
+  }
+  .live .choices > .between small {
+    font-size: 12px;
+  }
+  .live .callout small {
+    font-size: 11.5px;
+  }
+  .live .sites .building.cue,
+  .live.guided .sites .building.selected {
+    grid-template-columns: 36px 1fr;
+  }
+}
+
+/* On a short phone the sheet's Close button already cancels a first loan.
+   Keep removal available whenever an advance is selected. */
+@media (max-height: 630px) {
+  .sheet-body:has(.rates) {
+    padding: 7px 10px;
+  }
+  .sheet-body:has(.rates) > * + * {
+    margin-top: 5px;
+  }
+  .sheet-body:has(.rates):not(:has(.rates .selected)) > [data-op='loan'] {
+    display: none;
+  }
+  .credit .rates {
+    gap: 3px;
+    margin-top: 3px;
+  }
+}
+@media (max-height: 705px) and (max-width: 799px) {
+  .live .choices:has(.freight) > small {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}

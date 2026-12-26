@@ -20,7 +20,16 @@ export interface State {
   paid: number
 }
 export function initial(c: Scenario): State {
-  return { c, status: 'live', t: 1, stock: c.initial.slice(), cargo: [0, 0, 0], built: [], debts: [], paid: 0 }
+  return {
+    c,
+    status: 'live',
+    t: 1,
+    stock: c.initial.slice(),
+    cargo: [0, 0, 0],
+    built: [],
+    debts: [],
+    paid: 0,
+  }
 }
 export const fee = (n: number) => Math.ceil(n / 3)
 export function due(s: State, t = s.t) {
@@ -70,34 +79,42 @@ export function legal(s: State): Action[] {
     markets.flatMap((m) => builds(s, loan, m).map((k): Action => [k, ...loan, m])),
   )
 }
-export function apply(s: State, action: Action): State {
-  if (!Array.isArray(action) || action.length !== 5 || !legal(s).some((a) => a.every((v, i) => v === action[i])))
-    throw new Error('Illegal day')
-  const [id, d, r, n, m] = action
+// The receipt and settlement share the same up-front transactions. Keep
+// day-14 actions replayable for historical saves from older editions.
+export function receipt(s: State, action: Action) {
+  const [id, , r, n, m] = action
   const cargo = s.cargo.slice()
   const trade = market(s, m)
   if (trade) cargo[trade[2]] = cargo[trade[2]]! + trade[3]
-  // Construction and freight are paid up front. Deliveries and production can
-  // cover demand above the storage limit before closing stock is capped.
-  const cost = buildings[id]?.[1] ?? [0, 0, 0],
-    prod = output(s),
-    owe = due(s)
-  const stock = s.stock.map((v, i) =>
-    Math.min(
-      14,
-      v +
-        (i === r ? n : 0) -
-        cost[i]! -
-        (trade?.[0] === i ? trade[1] : 0) +
-        prod[i]! -
-        owe[i]! -
-        s.c.need[s.t - 1]![i]!,
-    ),
+  const cost = buildings[id]?.[1] ?? [0, 0, 0]
+  const left = s.stock.map((v, i) => v + (i === r ? n : 0) - cost[i]! - (i === trade?.[0] ? trade[1] : 0))
+  return { left, cargo }
+}
+export function apply(s: State, action: Action): State {
+  if (
+    !Array.isArray(action) ||
+    action.length !== 5 ||
+    !legal(s).some((a) => a.every((v, i) => v === action[i]))
   )
+    throw new Error('Illegal day')
+  const [id, d, r, n] = action
+  const { left, cargo } = receipt(s, action)
+  const prod = output(s),
+    owe = due(s)
+  const stock = left.map((v, i) => Math.min(14, v + prod[i]! - owe[i]! - s.c.need[s.t - 1]![i]!))
   const built = s.built.filter(([, b]) => b + 10 > s.t)
   if (id) built.push([id, s.t])
   const debts = s.debts.filter(([date]) => date > s.t)
   if (n) debts.push([d, r, n])
   const status = Math.min(...stock) < 0 ? 'lost' : s.t === 14 ? 'won' : 'live'
-  return { ...s, status, t: status === 'live' ? s.t + 1 : s.t, stock, built, cargo, debts, paid: s.paid + fee(n) }
+  return {
+    ...s,
+    status,
+    t: status === 'live' ? s.t + 1 : s.t,
+    stock,
+    built,
+    cargo,
+    debts,
+    paid: s.paid + fee(n),
+  }
 }

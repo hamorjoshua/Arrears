@@ -26,3 +26,17 @@ test('corrupt or illegal commands cannot resume a case', () => {
   const bad = { ...d, records: d.records.map((r) => ({ ...r, path: [-99] })) }
   assert.throws(() => restore(JSON.stringify(bad)))
 })
+
+test('legacy drafts migrate to their original case and invalid drafts cannot invalidate a save', () => {
+  const data = empty()
+  data.mode = 'challenge'
+  data.plan = legal(initial(cases[0]!)).find((a) => a[0] > 0)!
+  const migrated = restore(JSON.stringify(data))
+  assert.deepEqual(migrated.records[0]!.plan, data.plan)
+  assert.equal(migrated.plan, undefined)
+  migrated.index = 1
+  migrated.records[1]!.plan = [123, 0, 0, 0, 0]
+  const again = restore(JSON.stringify(migrated))
+  assert.equal(again.records[1]!.plan, undefined)
+  assert.deepEqual(again.records[0]!.plan, data.plan)
+})
