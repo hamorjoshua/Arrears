@@ -377,7 +377,7 @@
 
 .ledger-key {
   position: sticky;
-  top: 58px;
+  top: var(--ledger-top, 58px);
   padding: 5px 2px;
   background: var(--paper);
   z-index: 1;
@@ -386,7 +386,8 @@
 }
 .ledger-key ~ table:first-of-type thead {
   position: sticky;
-  top: 87px;
+  top: var(--columns-top, 86px);
+  box-shadow: 0 -1px 0 var(--paper);
   background: var(--paper);
 }
 .funds {

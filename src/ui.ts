@@ -49,13 +49,18 @@ export function modal(title: string, content: string, focus?: string, key?: stri
   sheet.onscroll = null
   sheet.scrollTop = 0
   const anchor = focus && sheet.querySelector<HTMLElement>(focus)
-  if (anchor)
-    sheet.scrollTop = Math.max(
-      0,
-      anchor.getBoundingClientRect().top -
-        sheet.querySelector('.sheet-head')!.getBoundingClientRect().bottom -
-        76,
-    )
+  if (anchor) {
+    const header = sheet.querySelector('.sheet-head')!.getBoundingClientRect()
+    const legend = sheet.querySelector('.ledger-key')
+    let inset = 8
+    if (legend) {
+      const keyHeight = legend.getBoundingClientRect().height
+      sheet.style.setProperty('--ledger-top', header.height + 'px')
+      sheet.style.setProperty('--columns-top', header.height + keyHeight + 'px')
+      inset = keyHeight + sheet.querySelector('thead')!.getBoundingClientRect().height
+    }
+    sheet.scrollTop = Math.max(0, anchor.getBoundingClientRect().top - header.bottom - inset)
+  }
   if (key) {
     if (remembered?.key === key) sheet.scrollTop = remembered.top
     remembered = { key, top: sheet.scrollTop }
