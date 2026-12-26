@@ -4,11 +4,11 @@ import { frame } from './src/frame/plugin.ts'
 export default defineConfig({
   plugins: [
     frame({
-      name: 'Borrowed Tomorrow',
+      name: 'On the Slate',
       shortName: 'Arrears',
-      description: 'Keep a settlement solvent on borrowed resources.',
-      bar: '#102b39',
-      paper: '#eaf1f3',
+      description: 'Every purchase must be paid for with a promise. The rival chooses when to collect.',
+      bar: '#215a76',
+      paper: '#faf9f5',
     }),
   ],
 })
