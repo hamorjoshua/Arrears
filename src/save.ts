@@ -1,10 +1,10 @@
 import { cases, guide, id, line, practice } from './content.ts'
-import { initial, apply, type Action, type Scenario } from './rules.ts'
+import { initial, apply, legal, type Action, type Scenario } from './rules.ts'
 
 export type Mode = 'home' | 'challenge' | 'guide' | 'practice'
 type Outcome = 'won' | 'lost' | 'abandoned'
 type RecordEntry = { case: number; attempt: number; outcome: Outcome; path: Action[]; feeling?: string }
-type Progress = { attempts: number; won: boolean; path: Action[]; first?: Outcome }
+type Progress = { plan?: Action; attempts: number; won: boolean; path: Action[]; first?: Outcome }
 export interface Save {
   plan?: Action
   mode: Mode
@@ -53,10 +53,17 @@ export function restore(raw: string | null): Save {
     data.log.length > 100
   )
     throw Error('Invalid save')
+  // Edition V originally kept a single draft. Adopt it on the active
+  // challenge without treating it as a committed move.
+  if (data.mode === 'challenge' && data.plan) {
+    data.records[data.index]!.plan ??= data.plan
+    delete data.plan
+  }
   data.records.forEach((r, i) => {
     if (!count(r.attempts) || (r.first !== undefined && !outcomes.includes(r.first)))
       throw Error('Invalid record')
     const state = replay(cases[i]!, r.path)
+    if (r.plan && (!legal(state).some((a) => same(a, r.plan)) || state.t === 14)) delete r.plan
     if (state.status === 'won' && !r.won) throw Error('Missing win')
   })
   for (const item of data.log) {

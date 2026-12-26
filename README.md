@@ -10,11 +10,15 @@ Supply a town for fourteen days. You can run stores down to zero. Falling below 
 
 Draft a day by selecting an optional advance, freight contract and building, then close the day. Loans of three or six units mature in three or five days and cost four or eight to repay. Buildings produce for ten days starting tomorrow. Markets on days 5, 9 and 12 let you pay now for deliveries before the winter order. Ledger shows demands, markets, debt and working buildings.
 
-The same wheat, timber and lightning symbols appear in stores and construction costs. Each building shows its daily output. The **Close day** button summarizes your building, advance and freight choices before you commit.
+**Open** is the stock you started with. **Left** includes your advance and subtracts freight and construction costs before supply. Use **Plan** for a receipt or to remove a purchase. Tap the advance or a selected item on the board to change it. The game flags purchases that lose funding. Unfinished challenge plans are saved separately by case, even on day one.
 
-Choose **Learn to play** for a worked example or **Practice** for two shorter positions with undo. **Casebook** holds 24 challenges with separate saves. Filter by **Unsolved** or **Solved** to find a case. The main button resumes your current challenge or suggests an unsolved case after a win. Committed challenge moves are final. Retrying keeps earlier wins.
+The day counts on buildings show remaining production for existing sites, including today and ending by day 14. Ledger supply includes active buildings, freight and the current draft assuming no further purchases. Construction closes on the last day. The final breakdown shows which freight is already included in Supply.
+
+Choose **Learn to play** for a worked example or **Practice** for two shorter positions with undo. **Casebook** holds 24 challenges with separate saves. Filter by **Unsolved** or **Solved** to find a case. The case button resumes your current challenge or suggests an unsolved case after a win. Committed challenge moves are final. Retrying keeps earlier wins.
 
 The game records progress under `arrears:edition-v` in the current browser. If storage is blocked, progress lasts for the open tab. **Playtest record** exports up to 100 ended or restarted attempts as Edition V JSON, including any optional ratings. Guided and practice games stay out of the export. Nothing is sent to a server.
+
+On a first visit, **Learn to play** comes first. In portrait play, the turn counter shares the navigation bar. Browser Back can dismiss an open panel. For the mobile regression checks see [Phone checks](docs/phone-checks.md).
 
 ## Running it
 
