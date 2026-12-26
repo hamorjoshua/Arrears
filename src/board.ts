@@ -1,3 +1,4 @@
+import { sprite } from './icons.ts'
 import { buildings, resources } from './catalog.ts'
 import {
   apply,
@@ -30,10 +31,7 @@ const amount = (v: number[]) =>
 const loan = ([d, r, n]: Loan) =>
   n ? n + ' ' + resources[r] + ' · repay ' + (n + fee(n)) + ' on D' + d : 'No advance'
 const cost = (v: number[]) =>
-  v
-    .map((n, i) => (n ? n + 'FTP'[i]! : ''))
-    .filter(Boolean)
-    .join('　')
+  v.map((n, i) => (n ? `<span>${sprite(i + 6)}<span class="sr">${resources[i]} </span>${n}</span>` : '')).join('')
 const trade = ([i, n, j, m]: Offer) => n + ' ' + resources[i] + ' → ' + m + ' ' + resources[j]
 const funding = (a: Action): Loan => [a[1], a[2], a[3]]
 const colors = ['#657008', '#944a18', '#106799']
@@ -73,7 +71,13 @@ export function advance(s: State, plan: Action, target?: Action) {
               )
             })
             .join('')
-          return '<h3>' + r + '</h3>' + (picks ? box(picks, 'grid') : small('No storage or credit available.'))
+          return (
+            '<h3>' +
+            sprite(i + 6) +
+            r +
+            '</h3>' +
+            (picks ? box(picks, 'grid') : small('No storage or credit available.'))
+          )
         })
         .join(''),
   )
@@ -83,7 +87,22 @@ export function closeButton(s: State, plan: Action, target?: Action) {
   return box(
     button(
       'settle',
-      hook + '　·　Close day ' + s.t + ' →',
+      box(
+        '<b>' +
+          hook +
+          '</b>' +
+          (plan[3] || plan[4]
+            ? small(
+                [plan[3] ? plan[3] + ' ' + resources[plan[2]] + ' loan' : '', plan[4] ? 'Freight booked' : '']
+                  .filter(Boolean)
+                  .join(' · '),
+              )
+            : ''),
+        'plan',
+      ) +
+        '<span>Close day ' +
+        s.t +
+        ' →</span>',
       '',
       'primary full',
       !!target && target.join() !== plan.join(),
@@ -106,14 +125,16 @@ export function board(s: State, target: Action | undefined, plan: Action) {
       resources
         .map(
           (r, i) =>
-            `<b style="color:${colors[i]}">${r}</b><strong>${s.stock[i]}</strong><span>+${prod[i]}</span><span>${s.c.need[s.t - 1]![i]}</span><span class="${debts[i] ? 'debt' : ''}">${debts[i]}</span>`,
+            `<b style="color:${colors[i]}">${sprite(i + 6)}${r}</b><strong>${s.stock[i]}</strong><span>+${prod[i]}</span><span>${s.c.need[s.t - 1]![i]}</span><span class="${debts[i] ? 'debt' : ''}">${debts[i]}</span>`,
         )
         .join(''),
     'stock',
   )
   const order = box(
-    between('<b>D14 · ' + s.c.need[13]!.join('/') + '</b>', '<span>Freight · ' + s.cargo.join('/') + '</span>') +
-      small('Food / Timber / Power　·　Cap 14 each'),
+    between(
+      '<b>Day 14 · ' + s.c.need[13]!.join('/') + '</b>',
+      '<span>Freight · ' + s.cargo.join('/') + '</span>',
+    ) + small('Food / Timber / Power　·　Cap 14 each'),
     'callout',
   )
   const tip = target
@@ -130,7 +151,7 @@ export function board(s: State, target: Action | undefined, plan: Action) {
     : ''
   const borrow = button(
     'loans',
-    between('<span>' + loan(q) + '</span>', cap(loans(s).length > 1 ? 'Borrow ›' : 'Closed')),
+    between('<span>' + loan(q) + '</span>', cap(q[2] ? 'Change ›' : loans(s).length > 1 ? 'Borrow ›' : 'Closed')),
     '',
     'full ' + (cash ? 'cue' : q[2] ? 'selected' : ''),
     loans(s).length === 1 || (!!target && !cash),
@@ -159,8 +180,12 @@ export function board(s: State, target: Action | undefined, plan: Action) {
       const [name, price, gain] = b
       const match = work && target?.[0] === k
       const desc =
-        between('<strong>' + name + '</strong>', small('+' + amount(gain))) +
-        small(full(s, k) ? 'Both slots in use' : cost(price))
+        sprite(k - 1) +
+        '<strong>' +
+        name +
+        '</strong>' +
+        small('+' + amount(gain) + ' / day') +
+        box(full(s, k) ? 'Both slots in use' : '<span class="cost-label">Cost</span>' + cost(price), 'price')
       return button(
         'build',
         desc,
@@ -171,15 +196,17 @@ export function board(s: State, target: Action | undefined, plan: Action) {
     })
     .join('')
   return (
-    stock +
-    order +
-    tip +
-    borrow +
-    cargo +
-    between(cap('Build one · optional'), small('Starts tomorrow')) +
-    box(choices, 'grid') +
-    small((build || m ? 'Tap again to remove a selection. ' : '') + 'F Food · T Timber · P Power') +
-    button('reference', 'Calendar, markets & debts', '', 'full')
+    box(stock + order + tip, 'position') +
+    box(
+      borrow +
+        cargo +
+        between(cap('Build one · optional'), small('Starts tomorrow')) +
+        box(choices, 'grid') +
+        small(
+          build || m ? 'Tap a selection again to remove it.' : 'See upcoming orders and debts in the Ledger.',
+        ),
+      'choices',
+    )
   )
 }
 export function reference(s: State, path: Action[]) {

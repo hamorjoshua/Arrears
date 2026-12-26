@@ -7,8 +7,8 @@ export default defineConfig({
       name: 'Borrowed Tomorrow',
       shortName: 'Arrears',
       description: 'Keep a settlement solvent on borrowed resources.',
-      bar: '#215a76',
-      paper: '#faf9f5',
+      bar: '#102b39',
+      paper: '#eaf1f3',
     }),
   ],
 })
