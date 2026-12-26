@@ -3,7 +3,7 @@ import type { Action, Scenario } from './rules.ts'
 export const id = 'arrears'
 export const name = 'Arrears'
 export const title = "Borrowed Tomorrow"
-export const goal = "Keep a winter town supplied for fourteen days. Borrow carefully and book freight for the last delivery."
+export const goal = "Keep your town supplied on borrowed time. Settle every debt before winter."
 export const unit = 'Day'
 export const limit = 14
 export const help = "<h3>Keep the town solvent</h3><p>Survive 14 days. Zero is safe. A negative closing stock in any resource loses. Check the calendar for future orders, town supply and market offers.</p>\n <h3>Plan one day</h3><p>Take one optional advance. Pay any freight deposit and building costs from stores. Collect production, including any day 14 deliveries, then pay demand and maturing debt. Keep up to 14 of each resource.</p>\n <h3>Borrow and build</h3><p>Borrow three or six for three or five days. Repay four or eight. The advance cannot put stores over 14. Book at most six principal per resource and date. No debt can run past day 14.</p><p>A building produces from tomorrow for ten days. Two of each kind may operate together. You may replace a building on its last working day.</p>\n <h3>Winter freight</h3><p>Markets open on days 5, 9 and 12. Pick at most one contract per market. Spend the resource on the left today to receive the one on the right on day 14. Freight bypasses storage limits before the winter order is due.</p>"
