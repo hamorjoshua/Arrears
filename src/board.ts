@@ -2,6 +2,7 @@ import { sprite } from './icons.ts'
 import { buildings, resources } from './catalog.ts'
 import {
   apply,
+  closing,
   initial,
   builds,
   full,
@@ -22,7 +23,7 @@ import { between, box, button, cap, small, table, modal } from './ui.ts'
 export const labels = { journal: 'History', reference: 'Ledger', win: 'Winter secured', unitSuffix: '' }
 export const progress = (s: State) => 'Day ' + s.t + ' / 14'
 export const extraRules =
-  '<h3>Closing a day</h3><p>You can change a loan, freight choice or building until you close the day. Changing funding clears any choice it can no longer cover. Challenge drafts stay with their case. Left shows stores after borrowing and spending, before production. Tap Plan to review or remove a purchase.</p>'
+  '<h3>Closing a day</h3><p>You can change a loan, freight choice or building until you close the day. Changing funding clears any choice it can no longer cover. Challenge drafts stay with their case. Left shows stores after borrowing and spending, before production. Close shows the result after production, demand and debts, up to 14. A negative number loses. Tap Plan to review or remove a purchase.</p><h3>Railway</h3><p>The train marks today. Gold stations hold markets. Red flags total the payments due that day, including your draft. Buildings stay on their construction dates while producing. D14 compares booked freight with the winter order.</p>'
 export const blank = (): Action => [0, 0, 0, 0, 0]
 const amount = (v: number[]) =>
   v
@@ -165,6 +166,45 @@ export function closeButton(s: State, plan: Action, target?: Action) {
     'settle',
   )
 }
+// Each standing building sits at its construction date. Only unpaid advances lie ahead.
+function railway(s: State, plan: Action, cargo: number[]) {
+  const pending = plan[3] ? { ...s, debts: s.debts.concat([funding(plan)]) } : s
+  const days = s.c.need
+    .map((_, i) => {
+      const day = i + 1
+      const site = s.built.find(([, d]) => d === day)
+      const bills = due(pending, day)
+      const total = bills.reduce((a, b) => a + b, 0)
+      const market = !!s.c.offers[day]
+      const label = [
+        'Day ' + day,
+        day === s.t ? 'Today' : '',
+        market ? 'Freight market' : '',
+        site ? buildings[site[0]]![0] : '',
+        total ? 'Due ' + amount(bills) : '',
+      ]
+        .filter(Boolean)
+        .join(' · ')
+      const piece =
+        day === s.t
+          ? '<i class="engine"></i>'
+          : site
+            ? sprite(site[0] - 1)
+            : total
+              ? `<b class="flag">${total}</b>`
+              : ''
+      return `<span class="station ${day === s.t ? 'today' : day < s.t ? 'past' : ''} ${market ? 'market' : ''}"
+      title="${label}" aria-label="${label}" role="img">${piece}<i>${day}</i></span>`
+    })
+    .join('')
+  const delivery = resources
+    .map(
+      (r, i) => `<span>${sprite(i + 6)}<span class="sr">${r} </span>${cargo[i]} / ${s.c.need[13]![i]}</span>`,
+    )
+    .join('')
+  return box(box(days, 'rail') + box('<b>D14 freight / need</b>' + delivery, 'delivery'), 'railway')
+}
+
 export function board(s: State, target: Action | undefined, plan: Action, adjustment = '') {
   const q = funding(plan),
     [build, , , , m] = plan,
@@ -176,20 +216,30 @@ export function board(s: State, target: Action | undefined, plan: Action, adjust
   const freight = target && !cash && target[4] !== m
   const work = target && !cash && !freight && target[0] !== build
   const { left, cargo: booked } = receipt(s, plan)
+  const close = closing(s, left)
   const stock = box(
-    ['Stores', 'Open', 'Left', 'Supply', 'Need', 'Due'].map((x) => '<span>' + x + '</span>').join('') +
+    ['Stores', 'Open', 'Left', 'Supply', 'Need', 'Due', 'Close']
+      .map((x) => '<span>' + x + '</span>')
+      .join('') +
       resources
-        .map(
-          (r, i) =>
-            `<b style="color:${colors[i]}">${sprite(i + 6)}${r}</b><span>${s.stock[i]}</span><strong>${left[i]}</strong><span>+${prod[i]}</span><span>${s.c.need[s.t - 1]![i]}</span><span class="${debts[i] ? 'debt' : ''}">${debts[i]}</span>`,
-        )
+        .map((r, i) => {
+          const end = close[i]!
+          return `<b style="color:${colors[i]}">${sprite(i + 6)}${r}</b>
+          <span class="open">${s.stock[i]}</span><strong>${left[i]}</strong>
+          <span class="production">+${prod[i]}</span>
+          <span>−${s.c.need[s.t - 1]![i]}</span>
+          <span class="${debts[i] ? 'debt' : ''}">${debts[i] ? '−' + debts[i] : '0'}</span>
+          <strong class="close${end < 0 ? ' shortage' : ''}">${end}</strong>`
+        })
         .join(''),
     'stock',
   )
+  const route = railway(s, plan, booked)
   if (s.t === 14) {
     return (
       box(
-        stock +
+        route +
+          stock +
           box(
             '<h3>Final delivery</h3>' + small('Freight already included in Supply · ' + amount(booked)),
             'callout',
@@ -216,13 +266,6 @@ export function board(s: State, target: Action | undefined, plan: Action, adjust
       )
     )
   }
-  const order = box(
-    between(
-      '<b>D14 need · ' + s.c.need[13]!.join('/') + '</b>',
-      '<span>Freight · ' + booked.join('/') + '</span>',
-    ) + small('Food / Timber / Power · Left before supply'),
-    'callout',
-  )
   const tip = target
     ? small(
         'Next · ' +
@@ -290,13 +333,13 @@ export function board(s: State, target: Action | undefined, plan: Action, adjust
     })
     .join('')
   return (
-    box(stock + (adjustment ? box(adjustment, 'warning') : order) + tip, 'position') +
+    box(route + stock + (adjustment ? box(adjustment, 'warning') : '') + tip, 'position') +
     box(
       box(borrow + cargo, 'funds') +
         between(cap('Build one · optional'), small('Output starts tomorrow')) +
         box(choices, 'grid sites') +
         small(
-          build || m ? 'Tap a selection again to remove it.' : 'See upcoming orders and debts in the Ledger.',
+          build || m ? 'Tap a selection again to remove it.' : 'Gold stations hold markets. Red flags show debt due.',
         ),
       'choices',
     )

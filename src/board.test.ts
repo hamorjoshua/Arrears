@@ -55,3 +55,28 @@ test('the last day displays the delivery breakdown without an unproductive build
   assert.match(html, /already included in Supply/)
   assert.doesNotMatch(html, /data-op="build"/)
 })
+
+test('the railway marks construction, draft repayment with fees and the day of delivery', () => {
+  const start = initial(guide)
+  const html = board(start, undefined, line[0]!)
+  assert.match(html, /Day 6 · Due 4 Power/)
+  assert.match(html, /class="flag">4</)
+  assert.match(html, /Day 5 · Freight market/)
+  assert.match(board(apply(start, line[0]!), undefined, line[1]!), /Day 1 · Factory/)
+  const final = line.slice(0, 13).reduce(apply, start)
+  const end = board(final, undefined, line[13]!)
+  assert.match(end, /Day 14 · Today/)
+  assert.doesNotMatch(end, /Day 1 · Factory/)
+})
+
+test('the closing column includes draft costs, debt, capacity and freight once', () => {
+  let s = initial(guide)
+  for (const plan of line) {
+    const html = board(s, undefined, plan)
+    const close = [...html.matchAll(/class="close(?: shortage)?">(-?\d+)</g)].map((m) => Number(m[1]))
+    s = apply(s, plan)
+    assert.deepEqual(close, s.stock)
+  }
+  const shortage = { ...initial(guide), stock: [0, 0, 0], debts: [[1, 0, 6] as [number, number, number]] }
+  assert.match(board(shortage, undefined, [0, 0, 0, 0, 0]), /class="close shortage">-/)
+})

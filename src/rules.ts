@@ -90,6 +90,12 @@ export function receipt(s: State, action: Action) {
   const left = s.stock.map((v, i) => v + (i === r ? n : 0) - cost[i]! - (i === trade?.[0] ? trade[1] : 0))
   return { left, cargo }
 }
+export function closing(s: State, left: number[]) {
+  const prod = output(s),
+    owe = due(s)
+  return left.map((v, i) => Math.min(14, v + prod[i]! - owe[i]! - s.c.need[s.t - 1]![i]!))
+}
+
 export function apply(s: State, action: Action): State {
   if (
     !Array.isArray(action) ||
@@ -99,9 +105,7 @@ export function apply(s: State, action: Action): State {
     throw new Error('Illegal day')
   const [id, d, r, n] = action
   const { left, cargo } = receipt(s, action)
-  const prod = output(s),
-    owe = due(s)
-  const stock = left.map((v, i) => Math.min(14, v + prod[i]! - owe[i]! - s.c.need[s.t - 1]![i]!))
+  const stock = closing(s, left)
   const built = s.built.filter(([, b]) => b + 10 > s.t)
   if (id) built.push([id, s.t])
   const debts = s.debts.filter(([date]) => date > s.t)

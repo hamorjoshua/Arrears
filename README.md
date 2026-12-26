@@ -8,6 +8,10 @@ Supply a town for fourteen days. You can run stores down to zero. Falling below 
 
 ## Playing
 
+The train marks today. Working buildings sit on their construction dates. Gold stations mark upcoming markets. Red flags total the repayments due at each future stop, including any advance in your draft. The strip below the track compares booked freight with the winter order for each resource.
+
+**Close** projects the end of today after adding supply and paying demand and debts. A negative value means the town will run short if you close with this plan.
+
 Draft a day by selecting an optional advance, freight contract and building, then close the day. Loans of three or six units mature in three or five days and cost four or eight to repay. Buildings produce for ten days starting tomorrow. Markets on days 5, 9 and 12 let you pay now for deliveries before the winter order. Ledger shows demands, markets, debt and working buildings.
 
 **Open** is the stock you started with. **Left** includes your advance and subtracts freight and construction costs before supply. Use **Plan** for a receipt or to remove a purchase. Tap the advance or a selected item on the board to change it. The game flags purchases that lose funding. Unfinished challenge plans are saved separately by case, even on day one.
@@ -38,7 +42,7 @@ Anything merged into `main` is tested, built and published at <https://hamorjosh
 
 1. Serve the production build with `npm run preview` and open it on localhost. Service workers also work over HTTPS. Wait for the first installation.
 2. Start the guide, reload partway through and complete it. Try undo in practice. A practice win should leave the challenge count unchanged.
-3. Make a borrowing or construction choice, reload, then check that the draft is intact. Leaving the case discards an uncommitted draft. Check the first freight market on day 5.
+3. Make a borrowing or construction choice, reload, then check that the draft is intact. Change cases and return to check that the draft stays with its case. Check the first freight market on day 5.
 4. Play a challenge, go offline and reload. The same position should return. Reconnect before testing an update.
 
 ## Source
